@@ -1,0 +1,10 @@
+.vs/
+.git/
+.gitignore
+.vscode/
+**/bin/
+**/obj/
+**/*.user
+**/*.suo
+**/*.cache
+**/TestResults/

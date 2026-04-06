@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="DotNetCapicomWebSample.Web/DotNetCapicomWebSample.Web.csproj" Id="a7a8e553-2632-4511-9f57-0dc99cbf14a8">
+    <Platform Solution="*|x86" Project="x86" />
+  </Project>
+</Solution>

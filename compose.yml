@@ -1,0 +1,9 @@
+services:
+  capicom-webapi:
+    build:
+      context: .
+      dockerfile: DotNetCapicomWebSample.Web/Dockerfile
+    image: dotnet-capicom-webapi:latest
+    ports:
+      - "8080:80"
+    restart: unless-stopped

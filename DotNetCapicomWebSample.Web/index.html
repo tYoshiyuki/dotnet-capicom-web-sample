@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8" />
+    <title>CAPICOM 暗号・復号</title>
+    <style>
+        body { font-family: "Segoe UI", sans-serif; margin: 32px; background: #f6f8fa; color: #1f2328; }
+        .container { max-width: 960px; margin: 0 auto; background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 24px; }
+        .row { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; }
+        input, textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 14px; }
+        textarea { min-height: 160px; resize: vertical; }
+        .actions { display: flex; gap: 12px; margin: 16px 0; }
+        button { padding: 10px 16px; border: 0; border-radius: 6px; background: #0969da; color: #fff; cursor: pointer; font-size: 14px; }
+        .status { margin-bottom: 16px; padding: 10px 12px; border-radius: 6px; background: #eef6ff; border: 1px solid #b6e3ff; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CAPICOM 暗号・復号テスト</h1>
+        <div id="status" class="status">状態確認中...</div>
+
+        <div class="row">
+            <label for="key">鍵文字列</label>
+            <input id="key" type="text" value="sample-key-1234567890" />
+        </div>
+
+        <div class="row">
+            <label for="plainText">平文</label>
+            <textarea id="plainText"></textarea>
+        </div>
+
+        <div class="actions">
+            <button id="encryptButton" type="button">暗号化</button>
+            <button id="decryptButton" type="button">復号</button>
+        </div>
+
+        <div class="row">
+            <label for="cipherText">暗号文(Base64)</label>
+            <textarea id="cipherText"></textarea>
+        </div>
+    </div>
+
+    <script>
+        const statusElement = document.getElementById('status');
+        const keyElement = document.getElementById('key');
+        const plainTextElement = document.getElementById('plainText');
+        const cipherTextElement = document.getElementById('cipherText');
+
+        async function loadStatus() {
+            const response = await fetch('/api/crypto/status');
+            const data = await response.json();
+            const available = data.available ?? data.Available;
+            statusElement.textContent = available ? 'CAPICOM は利用可能です。' : 'CAPICOM が利用できません。';
+        }
+
+        async function callApi(url, textElement, resultElement) {
+            statusElement.textContent = '処理中...';
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: keyElement.value, text: textElement.value })
+            });
+
+            const data = await response.json();
+            const success = data.success ?? data.Success;
+            const result = data.result ?? data.Result;
+            const error = data.error ?? data.Error;
+
+            if (!response.ok || !success) {
+                statusElement.textContent = '失敗: ' + (error || '不明なエラー');
+                return;
+            }
+
+            resultElement.value = result || '';
+            statusElement.textContent = '成功しました。';
+        }
+
+        document.getElementById('encryptButton').addEventListener('click', () => callApi('/api/crypto/encrypt', plainTextElement, cipherTextElement));
+        document.getElementById('decryptButton').addEventListener('click', () => callApi('/api/crypto/decrypt', cipherTextElement, plainTextElement));
+        loadStatus().catch(error => { statusElement.textContent = '状態確認失敗: ' + error.message; });
+    </script>
+</body>
+</html>
